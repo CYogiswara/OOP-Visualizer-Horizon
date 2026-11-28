@@ -78,3 +78,8 @@ export interface HealthIssue{
   detail: string
   principle: string
 }
+
+export interface SourceFile{
+  name: string
+  content: string
+}

@@ -1,14 +1,14 @@
-import { useState } from 'react'
+import { useState, useRef, type DragEvent } from 'react'
 import { getKotlinParser } from './parser'
 import { extractClasses } from './analysis/extract'
 import { buildEdges } from './analysis/graph'
-import { type HealthIssue, type ClassInfo, type GraphEdge} from './analysis/types'
+import { type HealthIssue, type ClassInfo, type GraphEdge } from './analysis/types'
 import { ReactFlow } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { layoutClasses } from './layout'
 import { ClassNode } from './components/ClassNode'
 import { MarkerType } from '@xyflow/react'
-import type { EdgeKind } from './analysis/types'
+import type { EdgeKind, SourceFile } from './analysis/types'
 import { Background } from '@xyflow/react'
 import { SidePanel } from './components/SidePanel'
 import { Controls, Panel } from '@xyflow/react'
@@ -29,10 +29,27 @@ const EDGE_LABEL: Record<EdgeKind, string> = {
   uses: 'pakai',
 }
 
+const SAMPLE_FILES: SourceFile[] = Object.entries(
+  import.meta.glob('./samples/KebunBinatang.kt', { query: '?raw', import: 'default', eager: true }) as Record<string, string>,
+).map(([path, content]) => ({ name: path.split('/').pop()!, content }))
+
 const nodeTypes = { classNode: ClassNode }
 
+async function readKotlinFiles(list: FileList | File[]): Promise<SourceFile[]> {
+  const files = [...list].filter((f) => {
+    const path = f.webkitRelativePath || f.name
+    return f.name.endsWith('.kt') && !path.includes('/build/')
+  })
+  return Promise.all(
+    files.map(async (f) => ({
+      name: f.webkitRelativePath || f.name,   // folder uploads include the path
+      content: await f.text(),
+    })),
+  )
+}
+
 function App() {
-  const [code, setCode] = useState('')
+  const [notice, setNotice] = useState<string | null>(null)
   const [classes, setClasses] = useState<ClassInfo[]>([])
   const [edges, setEdges] = useState<GraphEdge[]>([])
   const [runId, setRunId] = useState(0)
@@ -104,41 +121,72 @@ function App() {
     }
   })
 
-  const handleParse = async () => {
-    const parser = await getKotlinParser()
-    const tree = parser.parse(code)
+  const fileInput = useRef<HTMLInputElement>(null)
+  const folderInput = useRef<HTMLInputElement>(null)
 
-    const found = extractClasses(tree.rootNode, 'Test.kt', code)
+  // const handleParse = async () => {
+  //   const parser = await getKotlinParser()
+  //   const tree = parser.parse(code)
+
+  //   const found = extractClasses(tree.rootNode, 'Test.kt', code)
+  //   const foundEdges = buildEdges(found)
+  //   const foundIssues = runHealthChecks(found, foundEdges)
+  //   console.table(foundIssues.map((i) => ({ class: i.classId, severity: i.severity, title: i.title })))
+  //   setIssues(foundIssues)
+
+
+  //   // Log the local values: these are the fresh results
+  //   console.log('Extracted classes:', found)
+  //   console.log(foundEdges.map((e) => `${e.from} -${e.kind}-> ${e.to} ${e.via.join(',')}`).join('\n'))
+
+  //   // Save to state, which triggers a re-render, which redraws the graph
+  //   setClasses(found)
+  //   setEdges(foundEdges)
+  //   setRunId((r) => r + 1)
+  //   setSelectedId(null)
+  // }
+
+  const run = async (files: SourceFile[]) => {
+    if (files.length === 0) {
+      setNotice('Tidak ada file .kt  yang ditemukan. Gunakan file Kotlin (.kt) yang benar')
+      return
+    }
+    const parser = getKotlinParser()
+
+    const found: ClassInfo[] = []
+    for (const f of files) {
+      const tree = (await parser).parse(f.content)
+      found.push(...extractClasses(tree.rootNode, f.name, f.content))
+    }
+
     const foundEdges = buildEdges(found)
-    const foundIssues = runHealthChecks(found, foundEdges)
-    console.table(foundIssues.map((i) => ({ class: i.classId, severity: i.severity, title: i.title })))
-    setIssues(foundIssues)
-
-
-    // Log the local values: these are the fresh results
-    console.log('Extracted classes:', found)
-    console.log(foundEdges.map((e) => `${e.from} -${e.kind}-> ${e.to} ${e.via.join(',')}`).join('\n'))
-
-    // Save to state, which triggers a re-render, which redraws the graph
     setClasses(found)
     setEdges(foundEdges)
-    setRunId((r) => r + 1)
+    setIssues(runHealthChecks(found, foundEdges))
+    setNotice(found.length === 0 ? 'Tidak ada kelas yang ditemukan di file ini.' : null)
     setSelectedId(null)
+    setTab('detail')
+    setRunId((r) => r + 1)
   }
 
   return (
-    <div className='flex min-h-dvh flex-col bg-stone-50 lg:h-dvh'>
+    <div className='flex min-h-dvh flex-col bg-stone-50 lg:h-dvh' onDragOver={(e) => e.preventDefault()} onDrop={async (e: DragEvent) => {
+      e.preventDefault()
+      run(await readKotlinFiles(e.dataTransfer.files))
+    }}>
       {/* HEADER */}
       <header className='flex flex-wrap items-center gap-3 border-b border-stone-200 bg-white px-4 py-3'>
-        <h1 className='mr-auto text-lg font-semibold'>OOP Visualizer</h1>
-        <textarea
-          value={code}
-          onChange={(e) => setCode(e.target.value)}
-          placeholder="Tempel kode Kotlin di sini…"
-          className="h-10 w-full rounded border border-stone-300 px-2 py-1 font-mono text-xs sm:w-72"
-        />
-        <button onClick={handleParse} className='rounded bg-indigo-600 px-4 py-2 text-white hover:bg-indigo-700'>Analisis</button>
+        <div className='flex flex-wrap gap-2'>
+          <button onClick={() => fileInput.current?.click()} className='rounded bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-700'>Upload file .kt</button>
+          <button onClick={() => folderInput.current?.click()} className='rounded bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-700'>Upload folder project</button>
+          <button onClick={() => run(SAMPLE_FILES)} className='rounded bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-700'>Coba dengan file dummy</button>
+
+          <input ref={fileInput} type="file" accept='.kt' multiple hidden onChange={async (e) => {if (e.target.files) run(await readKotlinFiles(e.target.files)); e.target.value = ''}}/>
+          <input ref={folderInput} type="file" hidden {...({webkitdirectory: ''} as Record<string, string>)} onChange={async (e) => {if (e.target.files) run(await readKotlinFiles(e.target.files)); e.target.value = ''}}/>
+        </div>
       </header>
+
+      {notice && <div className="mx-4 mt-3 rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">{notice}</div>}
 
       {/* Graph + panels */}
       <main className='flex flex-1 flex-col lg:min-h-0 lg:flex-row'>
@@ -172,7 +220,7 @@ function App() {
         </div>
 
         <aside className="border-t border-stone-200 bg-white p-4 lg:w-[400px] lg:overflow-y-auto lg:border-l lg:border-t-0">
-          <SidePanel 
+          <SidePanel
             classes={classes}
             edges={edges}
             issues={issues}
