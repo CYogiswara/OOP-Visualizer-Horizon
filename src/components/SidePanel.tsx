@@ -1,11 +1,14 @@
 import { EDGE_INFO, KIND_INFO, VISIBILITY_INFO, describeRelations, librarySupertypes } from '../analysis/explain'
-import type { ClassInfo, EdgeKind, GraphEdge } from '../analysis/types'
+import type { ClassInfo, EdgeKind, GraphEdge, HealthIssue } from '../analysis/types'
 import type { ReactNode } from 'react'
 
 interface Props {
   classes: ClassInfo[]
   edges: GraphEdge[]
+  issues: HealthIssue[]
   selected: ClassInfo | null
+  tab: 'detail' | 'health'
+  onTab: (t: 'detail' | 'health') => void
   onSelect: (id: string) => void
 }
 
@@ -19,13 +22,37 @@ const REL_STYLE: Record<EdgeKind, string> = {
 
 const VIS_COLOR = { public: 'text-green-700', private: 'text-red-700', protected: 'text-amber-700', internal: 'text-blue-700' }
 
-export function SidePanel({ classes, edges, selected, onSelect }: Props) {
+export function SidePanel({ classes, edges, issues, selected, tab, onTab, onSelect }: Props) {
   if (classes.length === 0) {
     return <p className="text-sm text-stone-500">Tempel kode Kotlin lalu klik "Analisis".</p>
   }
-  return selected
-    ? <ClassDetail c={selected} classes={classes} edges={edges} onSelect={onSelect} />
-    : <Overview classes={classes} edges={edges} />
+  const warnings = issues.filter((i) => i.severity === 'warning').length
+  const tabClass = (active: boolean) =>
+    `flex-1 border-b-2 py-2 text-sm ${active ? 'border-indigo-600 font-semibold text-indigo-700' : 'border-transparent text-stone-500'}`
+
+  return (
+    <div>
+      <div className="-mx-4 -mt-4 mb-4 flex border-b border-stone-200" role="tablist">
+        <button role="tab" aria-selected={tab === 'detail'} className={tabClass(tab === 'detail')} onClick={() => onTab('detail')}>
+          Detail kelas
+        </button>
+        <button role="tab" aria-selected={tab === 'health'} className={tabClass(tab === 'health')} onClick={() => onTab('health')}>
+          Cek kesehatan OOP{' '}
+          <span className={`rounded-full px-1.5 text-xs ${warnings ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}`}>
+            {issues.length}
+          </span>
+        </button>
+      </div>
+
+      {tab === 'health' ? (
+        <HealthList issues={issues} classes={classes} onSelect={onSelect} />
+      ) : selected ? (
+        <ClassDetail c={selected} classes={classes} edges={edges} issues={issues} onSelect={onSelect} />
+      ) : (
+        <Overview classes={classes} edges={edges} />
+      )}
+    </div>
+  )
 }
 
 function SectionTitle({ children }: { children: ReactNode }) {
@@ -70,7 +97,7 @@ function Overview({ classes, edges }: { classes: ClassInfo[]; edges: GraphEdge[]
   )
 }
 
-function ClassDetail({ c, classes, edges, onSelect }: { c: ClassInfo; classes: ClassInfo[]; edges: GraphEdge[]; onSelect: (id: string) => void }) {
+function ClassDetail({ c, classes, edges, issues, onSelect }: { c: ClassInfo; classes: ClassInfo[]; edges: GraphEdge[]; issues: HealthIssue[]; onSelect: (id: string) => void }) {
   const { outgoing, incoming } = describeRelations(c, classes, edges)
   const libs = librarySupertypes(c, classes)
   const lines = c.code.split('\n')
@@ -162,6 +189,13 @@ function ClassDetail({ c, classes, edges, onSelect }: { c: ClassInfo; classes: C
         </>
       )}
 
+      {issues.some((i)=> i.classId === c.id) && (
+        <>
+          <SectionTitle>Catatan kesehatan OOP</SectionTitle>
+          {issues.filter((i) => i.classId === c.id).map((i) => <IssueCard key={i.id} issue={i}/>)}
+        </>
+      )}
+
       {/* Source code */}
       <SectionTitle>Kode</SectionTitle>
       <pre className="overflow-x-auto rounded-lg bg-[#1f1e2e] py-2.5 font-mono text-xs leading-relaxed text-[#e8e6f5]">
@@ -172,6 +206,51 @@ function ClassDetail({ c, classes, edges, onSelect }: { c: ClassInfo; classes: C
           </div>
         ))}
       </pre>
+    </div>
+  )
+}
+
+function IssueCard({ issue, onClick }: { issue: HealthIssue; onClick?: () => void }) {
+  const warn = issue.severity === 'warning'
+  const body = (
+    <>
+      <div className="flex justify-between gap-2 text-[11px]">
+        <span className={`font-semibold ${warn ? 'text-amber-800' : 'text-sky-800'}`}>
+          {warn ? 'Perlu diperbaiki' : 'Saran'}
+        </span>
+        <span className="text-stone-500">{issue.principle}</span>
+      </div>
+      <div className="my-1 text-sm font-semibold">{issue.title}</div>
+      <p className="text-[13px] leading-relaxed text-stone-700">{issue.detail}</p>
+    </>
+  )
+  const cls = `mb-2.5 block w-full rounded-r-lg border border-l-4 border-stone-200 bg-white p-3 text-left
+    ${warn ? 'border-l-amber-400' : 'border-l-sky-500'}`
+  return onClick
+    ? <button onClick={onClick} className={`${cls} hover:border-indigo-400`}>{body}</button>
+    : <div className={cls}>{body}</div>
+}
+
+function HealthList({ issues, classes, onSelect }: { issues: HealthIssue[]; classes: ClassInfo[]; onSelect: (id: string) => void }) {
+  if (issues.length === 0) {
+    return <p className="text-sm text-stone-600">Tidak ada masalah yang terdeteksi. Struktur OOP-mu sudah rapi! 🎉</p>
+  }
+  // Warnings first, then suggestions
+  const sorted = [...issues].sort((a, b) => (a.severity === b.severity ? 0 : a.severity === 'warning' ? -1 : 1))
+  const nameOf = (id: string) => classes.find((c) => c.id === id)?.name ?? id
+  const warnCount = issues.filter((i) => i.severity === 'warning').length
+
+  return (
+    <div>
+      <p className="mb-2 text-sm text-stone-600">
+        {warnCount} perlu diperbaiki · {issues.length - warnCount} saran. Klik catatan untuk melihat kelasnya.
+      </p>
+      {sorted.map((i) => (
+        <div key={i.id}>
+          <div className="mb-1 mt-3 font-mono text-xs text-stone-500">{nameOf(i.classId)}</div>
+          <IssueCard issue={i} onClick={() => onSelect(i.classId)} />
+        </div>
+      ))}
     </div>
   )
 }

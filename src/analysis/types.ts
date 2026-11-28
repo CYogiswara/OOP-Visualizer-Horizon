@@ -67,3 +67,14 @@ export interface GraphEdge{
   kind: EdgeKind
   via: String[]
 }
+
+export type severity = 'warning' | 'info'
+
+export interface HealthIssue{ 
+  id: string
+  classId: string
+  severity: string
+  title: string
+  detail: string
+  principle: string
+}

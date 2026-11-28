@@ -50,3 +50,10 @@ export function buildEdges(classes: ClassInfo[]): GraphEdge[] {
 
     return [...edges.values()]
 }
+
+export function inheritanceDepth(id: string, edges: GraphEdge[], seen = new Set<string>()): number{
+    if(seen.has(id)) return 0
+    seen.add(id)
+    const parent = edges.find((e) => e.from === id && e.kind === 'extends')
+    return parent ? 1 + inheritanceDepth(parent.to, edges, seen):0
+}

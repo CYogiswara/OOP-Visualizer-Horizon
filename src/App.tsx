@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { getKotlinParser } from './parser'
 import { extractClasses } from './analysis/extract'
 import { buildEdges } from './analysis/graph'
-import type { ClassInfo, GraphEdge } from './analysis/types'
+import { type HealthIssue, type ClassInfo, type GraphEdge} from './analysis/types'
 import { ReactFlow } from '@xyflow/react'
 import '@xyflow/react/dist/style.css'
 import { layoutClasses } from './layout'
@@ -13,6 +13,7 @@ import { Background } from '@xyflow/react'
 import { SidePanel } from './components/SidePanel'
 import { Controls, Panel } from '@xyflow/react'
 import { EDGE_INFO } from './analysis/explain'
+import { runHealthChecks } from './analysis/health'
 
 const EDGE_STYLE: Record<EdgeKind, { color: string, dash?: string, width: number }> = {
   extends: { color: '#534AB7', width: 2 },
@@ -39,9 +40,16 @@ function App() {
   const [visible, setVisible] = useState<Record<EdgeKind, boolean>>({
     extends: true, implements: true, has: true, uses: true
   })
-
+  const [issues, setIssues] = useState<HealthIssue[]>([])
   const positions = layoutClasses(classes, edges)
+  const [tab, setTab] = useState<'detail' | 'health'>('detail')
 
+  const select = (id: string | null) => {
+    setSelectedId(id)
+    if (id) {
+      setTab('detail')
+    }
+  }
   const connected = new Set<string>()
   const selected = classes.find((c) => c.id === selectedId) ?? null
   if (selectedId) {
@@ -61,7 +69,8 @@ function App() {
     selected: c.id === selectedId,
     data: {
       info: c,
-      dimmed: selectedId !== null && !connected.has(c.id)
+      dimmed: selectedId !== null && !connected.has(c.id),
+      issueCount: issues.filter((i) => i.classId === c.id).length
     }
   }))
 
@@ -101,6 +110,10 @@ function App() {
 
     const found = extractClasses(tree.rootNode, 'Test.kt', code)
     const foundEdges = buildEdges(found)
+    const foundIssues = runHealthChecks(found, foundEdges)
+    console.table(foundIssues.map((i) => ({ class: i.classId, severity: i.severity, title: i.title })))
+    setIssues(foundIssues)
+
 
     // Log the local values: these are the fresh results
     console.log('Extracted classes:', found)
@@ -130,8 +143,8 @@ function App() {
       {/* Graph + panels */}
       <main className='flex flex-1 flex-col lg:min-h-0 lg:flex-row'>
         <div className='h-[60vh] lg:h-auto lg:flex-1'>
-          <ReactFlow key={runId} nodes={flowNodes} edges={flowEdges} nodeTypes={nodeTypes} forceColorMode="light" onNodeClick={(_, node) => setSelectedId(node.id)} onPaneClick={() => setSelectedId(null)} fitView>
-            <Background gap={20}/>
+          <ReactFlow key={runId} nodes={flowNodes} edges={flowEdges} nodeTypes={nodeTypes} forceColorMode="light" onNodeClick={(_, node) => select(node.id)} onPaneClick={() => select(null)} fitView>
+            <Background gap={20} />
             <Controls showInteractive={false} />
             <Panel position="top-left">
               <div className="flex max-w-[calc(100vw-2rem)] flex-wrap gap-1 rounded-lg border border-stone-200 bg-white/95 p-1.5 text-xs shadow-sm">
@@ -159,7 +172,14 @@ function App() {
         </div>
 
         <aside className="border-t border-stone-200 bg-white p-4 lg:w-[400px] lg:overflow-y-auto lg:border-l lg:border-t-0">
-          <SidePanel classes={classes} edges={edges} selected={selected} onSelect={setSelectedId} />
+          <SidePanel 
+            classes={classes}
+            edges={edges}
+            issues={issues}
+            selected={selected}
+            tab={tab}
+            onTab={setTab}
+            onSelect={select} />
         </aside>
       </main>
     </div>
