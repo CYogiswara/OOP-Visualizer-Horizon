@@ -180,7 +180,6 @@ function App() {
         <div className='flex flex-wrap gap-2'>
           <button onClick={() => fileInput.current?.click()} className='rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700'>Upload file .kt</button>
           <button onClick={() => folderInput.current?.click()} className='rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700'>Upload folder project</button>
-          <button onClick={() => run(SAMPLE_FILES)} className='rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700'>Coba dengan file dummy</button>
 
           <input ref={fileInput} type="file" accept='.kt' multiple hidden onChange={async (e) => { if (e.target.files) run(await readKotlinFiles(e.target.files)); e.target.value = '' }} />
           <input ref={folderInput} type="file" hidden {...({ webkitdirectory: '' } as Record<string, string>)} onChange={async (e) => { if (e.target.files) run(await readKotlinFiles(e.target.files)); e.target.value = '' }} />
@@ -235,9 +234,9 @@ function App() {
       ) : (
         <main className='grid flex-1 place-items-center p-6'>
           <div className='max-w-md rounded-2x1 border-2 border-dashed border-stone-300 bg-white px-8 py-12 text-center'>
-            <div className="text-4xl text-indigo-600" aria-hidden="true">⇪</div>
+            <div className="text-4xl text-blue-600" aria-hidden="true">⇪</div>
             <h2 mt-2 text-xl font-semibold>Drag and drop kotlin file here</h2>
-            <button onClick={() => run(SAMPLE_FILES)}  className="mt-5 rounded bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700">Coba dengan file contoh</button>
+            <button onClick={() => run(SAMPLE_FILES)}  className="mt-5 rounded bg-blue-600 px-4 py-2 text-sm text-white hover:bg-blue-700">Coba dengan file contoh</button>
           </div>
         </main>
       )}

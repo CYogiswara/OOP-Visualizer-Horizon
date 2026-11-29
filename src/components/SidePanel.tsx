@@ -1,6 +1,7 @@
 import { EDGE_INFO, KIND_INFO, VISIBILITY_INFO, describeRelations, librarySupertypes } from '../analysis/explain'
 import type { ClassInfo, EdgeKind, GraphEdge, HealthIssue } from '../analysis/types'
 import type { ReactNode } from 'react'
+import { SpeakButton } from './SpeakButton'
 
 interface Props {
   classes: ClassInfo[]
@@ -102,6 +103,13 @@ function ClassDetail({ c, classes, edges, issues, onSelect }: { c: ClassInfo; cl
   const libs = librarySupertypes(c, classes)
   const lines = c.code.split('\n')
 
+  const spoken = [
+  `${c.name}, ${KIND_INFO[c.kind].label}.`,
+  KIND_INFO[c.kind].explain,
+  ...outgoing.map((r) => r.sentence),
+  ...incoming.map((r) => r.sentence),
+].join(' ')
+
   return (
     <div>
       {/* Header */}
@@ -109,6 +117,7 @@ function ClassDetail({ c, classes, edges, issues, onSelect }: { c: ClassInfo; cl
         <span className="rounded-full border border-blue-300 bg-white px-2 text-[11px] text-blue-800">{KIND_INFO[c.kind].label}</span>
         <h2 className="mt-1 text-2xl font-semibold">{c.name}</h2>
         <p className="text-xs text-stone-500">{c.file} · baris {c.startLine}–{c.endLine}</p>
+        <div className="mt-2"><SpeakButton text={spoken} label="Bacakan penjelasan kelas ini" /></div>
       </div>
 
       <p className="mt-3 text-sm leading-relaxed">{KIND_INFO[c.kind].explain}</p>
