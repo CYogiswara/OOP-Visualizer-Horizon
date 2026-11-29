@@ -77,6 +77,7 @@ export interface HealthIssue{
   title: string
   detail: string
   principle: string
+  fix?: {before: string; after: string}
 }
 
 export interface SourceFile{

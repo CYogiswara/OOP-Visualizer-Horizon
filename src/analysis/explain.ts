@@ -3,50 +3,90 @@ import type { ClassInfo, ClassKind, EdgeKind, GraphEdge, Visibility } from './ty
 export const KIND_INFO: Record<ClassKind, { label: string; explain: string }> = {
   class: {
     label: 'class',
-    explain: 'Kelas biasa: cetakan untuk membuat objek. Di Kotlin, kelas bersifat final secara default, jadi tidak bisa diwarisi kecuali ditandai "open".',
+    explain:
+      'Cetakan dasar untuk membuat objek (misal: cetakan "Kucing" untuk membuat banyak objek kucing). Di Kotlin, class tertutup secara bawaan—tidak bisa diwarisi kecuali diberi tanda "open".',
   },
   open: {
     label: 'open class',
-    explain: 'Kelas yang boleh diwarisi. Kotlin mewajibkan kata "open" agar pewarisan selalu disengaja.',
+    explain:
+      'Class yang sengaja dibuka agar bisa diwarisi oleh class lain. Kotlin mewajibkan kata kunci "open" supaya pewarisan tidak terjadi secara tidak sengaja.',
   },
   abstract: {
     label: 'abstract class',
-    explain: 'Kelas abstrak tidak bisa dibuat objeknya langsung. Ia menjadi "kerangka" bersama, dan method abstract-nya wajib diisi oleh kelas turunan.',
+    explain:
+      'Class "setengah jadi" yang tidak bisa dibuat objeknya secara langsung. Ia berfungsi sebagai kerangka dasar, dan method abstract di dalamnya wajib diisi oleh class turunannya.',
   },
   interface: {
     label: 'interface',
-    explain: 'Interface adalah kontrak: daftar kemampuan yang wajib disediakan oleh kelas yang mengimplementasikannya. Satu kelas boleh mengimplementasikan banyak interface.',
+    explain:
+      'Kontrak berisi daftar kemampuan atau perilaku (misal: "BisaTerbang") tanpa isi kode lengkap. Class yang memakai interface ini wajib mewujudkan semua kemampuannya, dan satu class boleh memakai banyak interface.',
   },
   data: {
     label: 'data class',
-    explain: 'Data class khusus untuk menyimpan data. Kotlin otomatis membuatkan equals(), hashCode(), toString(), dan copy().',
+    explain:
+      'Class khusus untuk menyimpan data (seperti profil user atau produk). Kotlin otomatis membuatkan fitur praktis untuk mencetak isi data, membandingkan, dan menyalinnya tanpa perlu mengetik kode berulang.',
   },
   enum: {
     label: 'enum class',
-    explain: 'Enum berisi daftar nilai tetap yang sudah ditentukan, misalnya status atau jenis.',
+    explain:
+      'Class yang berisi daftar pilihan tetap yang sudah pasti, misalnya status pesanan (DIPROSES, DIKIRIM, SELESAI) atau nama hari.',
   },
   sealed: {
     label: 'sealed class',
-    explain: 'Sealed class membatasi turunannya hanya pada yang ditulis di file/package yang sama, sehingga "when" bisa mengecek semua kemungkinan.',
+    explain:
+      'Class induk yang membatasi siapa saja turunannya (harus di file/package yang sama). Sangat berguna saat memakai "when" karena Kotlin tahu semua kemungkinan yang ada tanpa perlu cabang "else".',
   },
   object: {
     label: 'object',
-    explain: 'Object adalah singleton: hanya ada satu objek untuk seluruh program, dan dipakai langsung lewat namanya tanpa "()".',
+    explain:
+      'Class yang otomatis hanya punya satu objek tunggal (singleton) selama aplikasi berjalan. Cocok untuk menyimpan pengaturan global atau fungsi bantuan, dan bisa dipanggil langsung lewat namanya tanpa tanda "()".',
   },
 }
 
 export const EDGE_INFO: Record<EdgeKind, { label: string; explain: string }> = {
-  extends: { label: 'Mewarisi', explain: 'Pewarisan ("adalah"): kelas anak mendapat properti dan method kelas induk.' },
-  implements: { label: 'Mengimplementasikan', explain: 'Implementasi interface ("bisa"): kelas berjanji menyediakan method dari interface.' },
-  has: { label: 'Memiliki', explain: 'Komposisi ("punya"): kelas menyimpan objek kelas lain sebagai properti.' },
-  uses: { label: 'Memakai', explain: 'Ketergantungan ("pakai"): kelas memakai kelas lain di dalam method, parameter, atau saat membuat objek.' },
+  extends: {
+    label: 'Mewarisi (Inherits)',
+    explain:
+      'Hubungan "adalah" (Pewarisan): class anak mewarisi sifat dan kemampuan dari class induknya (misal: Kucing adalah Hewan).',
+  },
+  implements: {
+    label: 'Mengimplementasikan (Implements)',
+    explain:
+      'Hubungan "bisa melakukan" (Interface): class berjanji untuk menyediakan semua method yang diminta oleh interface.',
+  },
+  has: {
+    label: 'Memiliki (Has)',
+    explain:
+      'Hubungan "punya" (Komposisi): satu class menyimpan objek dari class lain sebagai bagian dari dirinya (misal: Mobil punya Mesin).',
+  },
+  uses: {
+    label: 'Memakai (Uses)',
+    explain:
+      'Hubungan "memakai sementara" (Ketergantungan): class ini membutuhkan bantuan class lain di dalam method atau parameternya, tapi tidak menyimpannya sebagai properti tetap.',
+  },
 }
 
 export const VISIBILITY_INFO: Record<Visibility, { symbol: string; explain: string }> = {
-  public: { symbol: '+', explain: 'public: bisa diakses dari mana saja' },
-  private: { symbol: '−', explain: 'private: hanya bisa diakses di dalam kelas ini' },
-  protected: { symbol: '#', explain: 'protected: hanya kelas ini dan turunannya' },
-  internal: { symbol: '~', explain: 'internal: hanya di dalam modul yang sama' },
+  public: {
+    symbol: '+',
+    explain:
+      'public (Terbuka): Bisa diakses dan dipakai oleh class mana pun di seluruh proyekmu. Ini adalah pengaturan bawaan di Kotlin.',
+  },
+  private: {
+    symbol: '−',
+    explain:
+      'private (Rahasia): Hanya bisa diakses di dalam class ini saja. Class lain tidak bisa melihat atau mengubahnya—bagus untuk menjaga keamanan data.',
+  },
+  protected: {
+    symbol: '#',
+    explain:
+      'protected (Keluarga): Hanya bisa diakses oleh class ini sendiri dan class turunannya (anaknya). Class diluar class ini tidak bisa mengaksesnya.',
+  },
+  internal: {
+    symbol: '~',
+    explain:
+      'internal (Satu Modul): Bisa diakses oleh semua class selama masih berada di dalam satu modul proyek yang sama.',
+  },
 }
 
 export interface Relation {

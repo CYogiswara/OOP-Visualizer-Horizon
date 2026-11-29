@@ -84,7 +84,7 @@ function Overview({ classes, edges }: { classes: ClassInfo[]; edges: GraphEdge[]
         ))}
       </ul>
 
-      <SectionTitle>Simbol akses</SectionTitle>
+      <SectionTitle>Jenis Access Modifiers</SectionTitle>
       <ul className="space-y-1 text-sm">
         {Object.entries(VISIBILITY_INFO).map(([v, info]) => (
           <li key={v}>
@@ -189,10 +189,10 @@ function ClassDetail({ c, classes, edges, issues, onSelect }: { c: ClassInfo; cl
         </>
       )}
 
-      {issues.some((i)=> i.classId === c.id) && (
+      {issues.some((i) => i.classId === c.id) && (
         <>
           <SectionTitle>Catatan kesehatan OOP</SectionTitle>
-          {issues.filter((i) => i.classId === c.id).map((i) => <IssueCard key={i.id} issue={i}/>)}
+          {issues.filter((i) => i.classId === c.id).map((i) => <IssueCard key={i.id} issue={i} />)}
         </>
       )}
 
@@ -222,6 +222,21 @@ function IssueCard({ issue, onClick }: { issue: HealthIssue; onClick?: () => voi
       </div>
       <div className="my-1 text-sm font-semibold">{issue.title}</div>
       <p className="text-[13px] leading-relaxed text-stone-700">{issue.detail}</p>
+      {issue.fix && !onClick && (
+        <details className="mt-2">
+          <summary className="cursor-pointer text-[13px] font-medium text-indigo-700">Lihat contoh perbaikan</summary>
+          <div className="mt-2 space-y-2">
+            <div>
+              <div className="mb-1 text-[11px] font-semibold uppercase text-red-700">Sebelum</div>
+              <pre className="overflow-x-auto rounded-md border border-red-200 bg-red-50 p-2 font-mono text-xs text-red-900">{issue.fix.before}</pre>
+            </div>
+            <div>
+              <div className="mb-1 text-[11px] font-semibold uppercase text-green-700">Sesudah</div>
+              <pre className="overflow-x-auto rounded-md border border-green-200 bg-green-50 p-2 font-mono text-xs text-green-900">{issue.fix.after}</pre>
+            </div>
+          </div>
+        </details>
+      )}
     </>
   )
   const cls = `mb-2.5 block w-full rounded-r-lg border border-l-4 border-stone-200 bg-white p-3 text-left

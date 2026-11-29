@@ -87,6 +87,7 @@ function App() {
     data: {
       info: c,
       dimmed: selectedId !== null && !connected.has(c.id),
+      highlighted: selectedId !== null && connected.has(c.id) && c.id !== selectedId,
       issueCount: issues.filter((i) => i.classId === c.id).length
     }
   }))

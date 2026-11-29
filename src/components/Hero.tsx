@@ -1,8 +1,8 @@
 const FEATURES = [
-  ['Graf hubungan kelas', 'Pewarisan, interface, komposisi, dan ketergantungan dalam satu gambar.'],
-  ['Penjelasan berbahasa Indonesia', 'Klik kelas untuk melihat arti setiap hubungan dan kodenya.'],
-  ['Cek kesehatan OOP', 'Temukan masalah enkapsulasi, kelas terlalu besar, dan lainnya.'],
-  ['100% di browser', 'Kodemu tidak pernah dikirim ke server mana pun.'],
+  ['Gambarkan relasi antar class', 'Visualisasikan inheritance, interface, komposisi, dan dependensi dalam satu graf interaktif'],
+  ['Penjelasan mudah dipahami', 'Klik kelas atau garis hubungan untuk memahami fungsi dan potongan kodenya secara instan.'],
+  ['Cek kesehatan OOP', 'Deteksi dini masalah enkapsulasi, God Class, dan memberi masukan'],
+  ['100% di browser', 'Tanpa unggah ke server. Kode proyekmu diproses langsung di browser dengan aman.'],
 ]
 
 export function Hero() {
@@ -10,7 +10,7 @@ export function Hero() {
     <section className="grid min-h-dvh place-items-center bg-white px-4 py-16">
       <div className="w-full max-w-2xl text-center">
         <p className="text-sm font-semibold uppercase tracking-wide text-indigo-600">Belajar OOP secara visual</p>
-        <h1 className="mt-2 text-4xl font-bold sm:text-5xl">OOP Visualizer</h1>
+        <h1 className="mt-2 text-4xl font-bold sm:text-5xl">V-OOP</h1>
         <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-stone-600 sm:text-lg">
           Lihat bagaimana kelas-kelas di proyek Kotlin-mu saling terhubung: siapa mewarisi siapa,
           siapa memiliki siapa, dan di mana sebuah objek dipakai.

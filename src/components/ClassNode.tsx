@@ -4,8 +4,9 @@ import { MAX_ROWS, NODE_WIDTH } from '../layout'
 
 export type ClassNodeData = {
     info: ClassInfo
-    issueCount?: number // filled by the health check later
-    dimmed?: boolean    // filled by selection highlighting later
+    issueCount?: number 
+    dimmed?: boolean    
+    highlighted?: boolean
 }
 export type ClassNodeType = Node<ClassNodeData, 'classNode'>
 
@@ -32,15 +33,16 @@ const VIS: Record<Visibility, { symbol: string; color: string }> = {
 const handleStyle = { opacity: 0 }
 
 export function ClassNode({ data, selected }: NodeProps<ClassNodeType>) {
-    const { info, issueCount = 0, dimmed = false } = data
+    const { info, issueCount = 0, dimmed = false, highlighted= false} = data
     const kind = KIND_STYLE[info.kind]
     const props = info.properties.slice(0, MAX_ROWS)
     const methods = info.methods.slice(0, MAX_ROWS)
+    const glowing = selected || highlighted
 
     return (
         <div
-            className={`rounded-lg border bg-white text-xs shadow-sm transition-opacity
-        ${selected ? 'border-indigo-500 ring-2 ring-indigo-300' : 'border-stone-300'}
+            className={`rounded-lg border bg-white text-xs transition-[opacity,box-shadow]
+        ${glowing ? 'border-indigo-500 shadow-[0_0_0_3px_rgb(99_102_241),0_0_24px_6px_rgb(99_102_241/0.5)] motion-safe:animate-glow' : 'border-stone-300 shadow-sm'}
         ${dimmed ? 'opacity-25' : ''}`}
             style={{ width: NODE_WIDTH }}
         >

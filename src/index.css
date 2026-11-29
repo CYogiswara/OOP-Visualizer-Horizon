@@ -1,1 +1,14 @@
-@import "tailwindcss"
+@import "tailwindcss";
+
+@theme {
+    --animate-glow: glow 1.8s ease-in-out infinite;
+
+    @keyframes glow{
+        0%, 100% {
+            box-shadow: 0,0,0, 2px rgb(99  102 241/0.9), 0 0 12px 2px rgb(99 102 241 / 0.45);
+        }
+        50% {
+            box-shadow: 0,0,0, 3px rgb(99 102 241/1), 0 0 28px 8px rgb(99 102 241/0.6);
+        }
+    }
+}
