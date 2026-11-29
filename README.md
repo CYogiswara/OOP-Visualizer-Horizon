@@ -1,79 +1,76 @@
-<<<<<<< HEAD
-# OOP-Visualizer-Horizon
-=======
-# React + TypeScript + Vite
+# V-OOP
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+**Belajar OOP secara visual dari kode Kotlin-mu sendiri.**
 
-Currently, two official plugins are available:
+V-OOP adalah website yang mengubah proyek Kotlin menjadi graf interaktif. Unggah file `.kt` atau satu folder proyek, lalu lihat bagaimana kelas-kelasnya saling terhubung: siapa mewarisi siapa, siapa memiliki siapa, dan di mana sebuah objek dipakai. Setiap kelas dilengkapi penjelasan berbahasa Indonesia dan catatan aturan OOP beserta contoh perbaikannya.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+ **Live demo:** https://oop-visualizer-horizon.vercel.app/
+ **Tim:** Tes | Christopher Yogiswara Leandro Sandyajati
+ Dibuat untuk **HORIZON 2026 – Web Development** ("Crack the Egg"), sub-tema 2: platform pembelajaran digital interaktif melalui visualisasi dan simulasi.
 
-## React Compiler
+---
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Latar Belakang
 
-## Expanding the ESLint configuration
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+Inti dari pemrograman berorientasi objek (OOP) bukan hanya menulis kelas, tetapi memahami **bagaimana kelas-kelas itu saling berhubungan**. Sebuah kelas mewarisi kelas lain, mengimplementasikan interface, menyimpan objek kelas lain sebagai propertinya, atau memakainya di dalam method. Relasi inilah yang membentuk struktur sebuah program. Konsep seperti pewarisan, polimorfisme, dan komposisi baru benar-benar bermakna ketika kita bisa melihat bagaimana setiap kelas terhubung dengan yang lain.
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
+Masalahnya, sebagian besar proses belajar OOP hanya dilakukan dengan **menulis kode**. Relasi antarkelas tersebar di banyak file dan hanya terlihat sebagai potongan teks kecil, seperti tanda `:` setelah nama kelas atau sebuah tipe di dalam properti. Untuk memahami gambaran utuhnya, siswa harus membayangkan sendiri struktur tersebut di kepala sambil berpindah dari satu file ke file lain. Semakin banyak kelas, semakin sulit gambaran itu dibentuk.
 
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
+Akibatnya, banyak siswa bisa membuat program yang berjalan tanpa benar-benar memahami desain di baliknya. Kode berhasil di-*compile* dan tugas selesai, tetapi struktur OOP-nya tidak pernah terlihat. Kesalahan desain seperti properti yang bisa diubah dari mana saja atau god-class pun terus terbawa tanpa disadari. 
 
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+V-OOP dapat digunakan untuk menyelesaikan masalah tersebut dengan mengubah kode Kotlin milik siswa sendiri menjadi gambar relasi yang bisa dilihat, diklik, dan dipahami untuk mempermudah siswa dalam mempelajari konsep OOP.
 
-```
+## Tujuan
 
-You can also install [eslint-plugin-react-x](https://npmx.dev/package/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://npmx.dev/package/eslint-plugin-react-dom) for React-specific lint rules:
+- Membuat struktur OOP **terlihat**: menampilkan proyek Kotlin pengguna sebagai graf hubungan antarkelas.
+- Menjelaskan setiap konsep dalam **Bahasa Indonesia** yang sederhana, langsung pada kode milik pengguna sendiri.
+- Membantu pengguna **menemukan dan memperbaiki** masalah desain OOP lewat catatan kesehatan dan contoh perbaikan.
+- Mendukung **SDG 4 (Quality Education)** dengan alat belajar yang gratis, bisa diakses dari laptop maupun HP, dan tidak memerlukan instalasi.
+- Membantu pelajar untuk memahami konsep OOP dengan cara yang lebih mudah.
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
+## Fitur
 
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+### Input fleksibel
+- **Unggah file `.kt`** (satu atau beberapa sekaligus)
+- **Unggah satu folder proyek**: file `.kt` di semua subfolder ikut dianalisis, folder `build/` hasil generate dilewati
+- **Seret dan lepas** file ke halaman
 
-```
->>>>>>> 68631c6 (Define types & extract classes information)
+### Graf hubungan kelas
+- Setiap kelas, interface, `object`, `data class`, `enum`, `sealed`, dan `abstract class` tampil sebagai kartu berwarna sesuai jenisnya, lengkap dengan properti, method, dan simbol akses (`+` public, `−` private, `#` protected, `~` internal).
+- Empat jenis panah, dibedakan dengan warna **dan** pola garis:
+
+  | Panah | Arti | Contoh Kotlin |
+  |---|---|---|
+  | Ungu, garis penuh | **Mewarisi** ("adalah") | `class Kucing : Hewan()` |
+  | Ungu, putus-putus | **Mengimplementasikan** ("bisa") | `class Kucing : Bersuara` |
+  | Hijau, garis penuh | **Memiliki** / komposisi ("punya") | `val penghuni: List<Hewan>` |
+  | Abu-abu, titik-titik | **Memakai** / ketergantungan ("pakai") | `fun jaga(kandang: Kandang)` |
+
+- Tata letak otomatis: kelas induk di atas, kelas turunan di bawah.
+- **Klik sebuah kelas**: kelas tersebut dan semua kelas yang terhubung menyala, panahnya diberi label, dan sisanya memudar.
+- **Legenda dengan checkbox** untuk menyembunyikan jenis panah tertentu, misalnya hanya melihat pohon pewarisan.
+
+### Panel penjelasan
+- Arti jenis kelas (misalnya *apa itu abstract class*) dalam Bahasa Indonesia.
+- Setiap hubungan dijelaskan dalam kalimat, misalnya: *"Kucing adalah Hewan, jadi Kucing mewarisi semua properti dan method Hewan yang tidak private."*
+- Daftar properti dan method, penanda `override` beserta penjelasan **polimorfisme**, dan potongan kode asli dengan nomor baris.
+- Superclass dari library luar (misalnya `AppCompatActivity`) tetap disebutkan.
+
+### Cek aturan OOP
+Mendeteksi masalah desain yang umum, menjelaskan prinsip OOP di baliknya, dan menampilkan **contoh perbaikan (sebelum/sesudah) yang diambil dari kode pengguna sendiri**:
+
+| Pemeriksaan | Prinsip |
+|---|---|
+| Properti publik yang bisa diubah (`var` tanpa pembatasan) | Enkapsulasi |
+| Kelas dengan terlalu banyak method/properti | Single Responsibility |
+| Rantai pewarisan terlalu dalam | Komposisi di atas pewarisan |
+| Interface yang belum diimplementasikan | Abstraksi |
+| `abstract`/`sealed`/`open` class tanpa turunan | Pewarisan |
+| Kelas yang hanya menyimpan data | Fitur Kotlin (`data class`) |
+| Kelas yang tidak dipakai di mana pun | Kode bersih |
+
+### Responsif dan privat
+- Bisa dipakai di laptop maupun HP: graf dan panel bersebelahan di layar lebar, bertumpuk di layar kecil.
+- **100% berjalan di browser.** Kode yang diunggah tidak pernah dikirim ke server mana pun.
+- Animasi menyala pada kelas terpilih otomatis berhenti bagi pengguna yang mengaktifkan pengaturan *reduce motion*.
