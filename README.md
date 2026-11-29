@@ -77,3 +77,34 @@ Mendeteksi masalah desain yang umum, menjelaskan prinsip OOP di baliknya, dan me
 
 ### Penjelasan berbasis suara
 - Penjelasan dapat didengarkan menggunakan tombol "Voice"
+
+## Tech Stack
+
+| Bagian | Teknologi |
+|---|---|
+| Framework | [React](https://react.dev) + [TypeScript](https://www.typescriptlang.org), dibangun dengan [Vite](https://vite.dev) |
+| Styling | [Tailwind CSS v4](https://tailwindcss.com) |
+| Parsing Kotlin | [web-tree-sitter](https://github.com/tree-sitter/tree-sitter) 0.22.6 + grammar [tree-sitter-kotlin](https://github.com/fwcd/tree-sitter-kotlin) (file WASM dari paket `tree-sitter-wasms`) |
+| Visualisasi graf | [React Flow](https://reactflow.dev) (`@xyflow/react`) |
+| Tata letak graf | [dagre](https://github.com/dagrejs/dagre) |
+| Suara | [Web Speech API](https://developer.mozilla.org/en-US/docs/Web/API/Web_Speech_API) (`speechSynthesis`), bawaan browser |
+| Hosting | [Vercel](https://vercel.com) |
+
+>  `web-tree-sitter` sengaja dikunci di versi **0.22.6**. File `tree-sitter-kotlin.wasm` yang tersedia tidak bisa dimuat oleh versi yang lebih baru.
+
+### Cara kerja
+
+```
+File .kt  →  Parser (tree-sitter)  →  Syntax tree  →  Ekstraksi kelas  →  Graf hubungan
+                                                                          ├─ Tampilan graf
+                                                                          ├─ Panel penjelasan
+                                                                          └─ Cek aturan OOP
+```
+
+1. **Parsing**: setiap file Kotlin diubah menjadi *syntax tree* oleh tree-sitter, langsung di browser lewat WebAssembly.
+2. **Ekstraksi** (`src/analysis/extract.ts`): dari tree tersebut diambil daftar kelas, jenisnya, properti, method, dan supertype.
+3. **Graf** (`src/analysis/graph.ts`): hubungan antarkelas dari semua file digabung. Antara dua kelas hanya disimpan satu hubungan, yaitu yang paling kuat (mewarisi > memiliki > memakai).
+4. **Cek aturan OOP** (`src/analysis/health.ts`): aturan-aturan sederhana dijalankan pada kelas dan hubungan tersebut.
+5. **Tampilan**: React Flow menggambar graf, dagre mengatur posisinya.
+
+Semua proses di atas berjalan di browser pengguna. Tidak ada server atau database, sehingga kode yang diunggah tidak pernah meninggalkan perangkat pengguna.
