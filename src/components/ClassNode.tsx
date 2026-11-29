@@ -12,14 +12,14 @@ export type ClassNodeType = Node<ClassNodeData, 'classNode'>
 
 // Full class strings (not built dynamically) so Tailwind can find them
 const KIND_STYLE: Record<ClassKind, { label: string; header: string; badge: string }> = {
-    class: { label: 'class', header: 'bg-stone-100 text-stone-800', badge: 'border-stone-400 text-stone-700' },
-    open: { label: 'open class', header: 'bg-sky-50 text-sky-900', badge: 'border-sky-400 text-sky-800' },
-    abstract: { label: 'abstract class', header: 'bg-indigo-50 text-indigo-900', badge: 'border-indigo-300 text-indigo-800' },
-    interface: { label: 'interface', header: 'bg-pink-50 text-pink-900', badge: 'border-pink-300 text-pink-800' },
-    data: { label: 'data class', header: 'bg-teal-50 text-teal-900', badge: 'border-teal-400 text-teal-800' },
-    enum: { label: 'enum class', header: 'bg-lime-50 text-lime-900', badge: 'border-lime-400 text-lime-800' },
-    sealed: { label: 'sealed class', header: 'bg-orange-50 text-orange-900', badge: 'border-orange-300 text-orange-800' },
-    object: { label: 'object', header: 'bg-amber-50 text-amber-900', badge: 'border-amber-400 text-amber-800' },
+    class: { label: 'class', header: 'bg-stone-500 text-white', badge: 'border-stone-400 text-stone-700' },
+    open: { label: 'open class', header: 'bg-sky-500 text-white', badge: 'border-sky-400 text-sky-800' },
+    abstract: { label: 'abstract class', header: 'bg-indigo-500 text-white', badge: 'border-indigo-300 text-indigo-800' },
+    interface: { label: 'interface', header: 'bg-pink-500 text-white', badge: 'border-pink-300 text-pink-800' },
+    data: { label: 'data class', header: 'bg-teal-500 text-white', badge: 'border-teal-400 text-teal-800' },
+    enum: { label: 'enum class', header: 'bg-lime-500 text-white', badge: 'border-lime-400 text-lime-800' },
+    sealed: { label: 'sealed class', header: 'bg-orange-500 text-white', badge: 'border-orange-300 text-orange-800' },
+    object: { label: 'object', header: 'bg-amber-500 text-white', badge: 'border-amber-400 text-amber-800' },
 }
 
 const VIS: Record<Visibility, { symbol: string; color: string }> = {
@@ -42,7 +42,7 @@ export function ClassNode({ data, selected }: NodeProps<ClassNodeType>) {
     return (
         <div
             className={`rounded-lg border bg-white text-xs transition-[opacity,box-shadow]
-        ${glowing ? 'border-indigo-500 shadow-[0_0_0_3px_rgb(99_102_241),0_0_24px_6px_rgb(99_102_241/0.5)] motion-safe:animate-glow' : 'border-stone-300 shadow-sm'}
+        ${glowing ? 'border-blue-500 shadow-[0_0_0_3px_rgb(99_102_241),0_0_24px_6px_rgb(99_102_241/0.5)] motion-safe:animate-glow' : 'border-stone-300 shadow-sm'}
         ${dimmed ? 'opacity-25' : ''}`}
             style={{ width: NODE_WIDTH }}
         >
@@ -55,12 +55,12 @@ export function ClassNode({ data, selected }: NodeProps<ClassNodeType>) {
 
             {/* Header: fixed height so nodeHeight() can predict it */}
             <div className={`relative h-[52px] rounded-t-lg border-b border-stone-200 px-2.5 py-1.5 ${kind.header}`}>
-                <span className={`inline-block rounded-full border bg-white px-2 text-[11px] leading-4 ${kind.badge}`}>
+                <span className={`inline-block border rounded-md bg-white px-2 text-[11px] leading-4 ${kind.badge}`}>
                     {kind.label}
                 </span>
                 {issueCount > 0 && (
-                    <span className="absolute right-2 top-1.5 rounded-full border border-amber-400 bg-amber-50 px-1.5 text-[11px] text-amber-800">
-                        ⚠ {issueCount}
+                    <span className="absolute right-2 top-1.5 rounded-full border border-red-400 bg-red-400 px-1.5 text-[11px] text-white">
+                        ⚠️ {issueCount}
                     </span>
                 )}
                 <div className="mt-0.5 truncate text-sm font-semibold">{info.name}</div>

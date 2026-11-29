@@ -178,9 +178,9 @@ function App() {
       {/* HEADER */}
       <header className='flex flex-wrap items-center gap-3 border-b border-stone-200 bg-white px-4 py-3'>
         <div className='flex flex-wrap gap-2'>
-          <button onClick={() => fileInput.current?.click()} className='rounded bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-700'>Upload file .kt</button>
-          <button onClick={() => folderInput.current?.click()} className='rounded bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-700'>Upload folder project</button>
-          <button onClick={() => run(SAMPLE_FILES)} className='rounded bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-700'>Coba dengan file dummy</button>
+          <button onClick={() => fileInput.current?.click()} className='rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700'>Upload file .kt</button>
+          <button onClick={() => folderInput.current?.click()} className='rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700'>Upload folder project</button>
+          <button onClick={() => run(SAMPLE_FILES)} className='rounded bg-blue-600 px-3 py-2 text-sm text-white hover:bg-blue-700'>Coba dengan file dummy</button>
 
           <input ref={fileInput} type="file" accept='.kt' multiple hidden onChange={async (e) => { if (e.target.files) run(await readKotlinFiles(e.target.files)); e.target.value = '' }} />
           <input ref={folderInput} type="file" hidden {...({ webkitdirectory: '' } as Record<string, string>)} onChange={async (e) => { if (e.target.files) run(await readKotlinFiles(e.target.files)); e.target.value = '' }} />

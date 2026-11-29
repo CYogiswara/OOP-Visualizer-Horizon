@@ -28,7 +28,7 @@ export function SidePanel({ classes, edges, issues, selected, tab, onTab, onSele
   }
   const warnings = issues.filter((i) => i.severity === 'warning').length
   const tabClass = (active: boolean) =>
-    `flex-1 border-b-2 py-2 text-sm ${active ? 'border-indigo-600 font-semibold text-indigo-700' : 'border-transparent text-stone-500'}`
+    `flex-1 border-b-2 py-2 text-sm ${active ? 'border-blue-600 font-semibold text-blue-700' : 'border-transparent text-stone-500'}`
 
   return (
     <div>
@@ -106,7 +106,7 @@ function ClassDetail({ c, classes, edges, issues, onSelect }: { c: ClassInfo; cl
     <div>
       {/* Header */}
       <div className="rounded-lg border border-stone-200 bg-stone-50 p-3">
-        <span className="rounded-full border border-indigo-300 bg-white px-2 text-[11px] text-indigo-800">{KIND_INFO[c.kind].label}</span>
+        <span className="rounded-full border border-blue-300 bg-white px-2 text-[11px] text-blue-800">{KIND_INFO[c.kind].label}</span>
         <h2 className="mt-1 text-2xl font-semibold">{c.name}</h2>
         <p className="text-xs text-stone-500">{c.file} · baris {c.startLine}–{c.endLine}</p>
       </div>
@@ -127,7 +127,7 @@ function ClassDetail({ c, classes, edges, issues, onSelect }: { c: ClassInfo; cl
             {outgoing.map((r) => (
               <li key={r.edge.id} className={`border-l-[3px] pl-2.5 text-sm ${REL_STYLE[r.edge.kind]}`}>
                 <span className="block text-[11px] font-semibold uppercase">{EDGE_INFO[r.edge.kind].label}</span>
-                <button onClick={() => onSelect(r.otherId)} className="text-left text-stone-800 hover:text-indigo-700 hover:underline">
+                <button onClick={() => onSelect(r.otherId)} className="text-left text-stone-800 hover:text-blue-700 hover:underline">
                   {r.sentence}
                 </button>
               </li>
@@ -135,7 +135,7 @@ function ClassDetail({ c, classes, edges, issues, onSelect }: { c: ClassInfo; cl
             {incoming.map((r) => (
               <li key={r.edge.id} className="border-l-[3px] border-dotted border-stone-300 pl-2.5 text-sm">
                 <span className="block text-[11px] font-semibold uppercase text-stone-500">Dipakai oleh</span>
-                <button onClick={() => onSelect(r.otherId)} className="text-left text-stone-800 hover:text-indigo-700 hover:underline">
+                <button onClick={() => onSelect(r.otherId)} className="text-left text-stone-800 hover:text-blue-700 hover:underline">
                   {r.sentence}
                 </button>
               </li>
@@ -174,7 +174,7 @@ function ClassDetail({ c, classes, edges, issues, onSelect }: { c: ClassInfo; cl
                 <code className="font-mono text-[13px]">
                   {m.name}({m.params.map((p) => `${p.name}: ${p.type}`).join(', ')}){m.returnType && `: ${m.returnType}`}
                 </code>
-                {m.isOverride && <span className="rounded-full bg-indigo-50 px-2 text-[11px] text-indigo-800">override</span>}
+                {m.isOverride && <span className="rounded-full bg-blue-50 px-2 text-[11px] text-blue-800">override</span>}
                 {m.isAbstract && <span className="rounded-full bg-pink-50 px-2 text-[11px] text-pink-800">abstract</span>}
                 {m.isOpen && <span className="rounded-full bg-sky-50 px-2 text-[11px] text-sky-800">open</span>}
               </li>
@@ -224,7 +224,7 @@ function IssueCard({ issue, onClick }: { issue: HealthIssue; onClick?: () => voi
       <p className="text-[13px] leading-relaxed text-stone-700">{issue.detail}</p>
       {issue.fix && !onClick && (
         <details className="mt-2">
-          <summary className="cursor-pointer text-[13px] font-medium text-indigo-700">Lihat contoh perbaikan</summary>
+          <summary className="cursor-pointer text-[13px] font-medium text-blue-700">Lihat contoh perbaikan</summary>
           <div className="mt-2 space-y-2">
             <div>
               <div className="mb-1 text-[11px] font-semibold uppercase text-red-700">Sebelum</div>
@@ -242,7 +242,7 @@ function IssueCard({ issue, onClick }: { issue: HealthIssue; onClick?: () => voi
   const cls = `mb-2.5 block w-full rounded-r-lg border border-l-4 border-stone-200 bg-white p-3 text-left
     ${warn ? 'border-l-amber-400' : 'border-l-sky-500'}`
   return onClick
-    ? <button onClick={onClick} className={`${cls} hover:border-indigo-400`}>{body}</button>
+    ? <button onClick={onClick} className={`${cls} hover:border-blue-400`}>{body}</button>
     : <div className={cls}>{body}</div>
 }
 

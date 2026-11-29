@@ -25,7 +25,7 @@ export function Hero() {
           ))}
         </ul>
 
-        <a href="#app" className="mt-10 inline-block rounded-lg bg-indigo-600 px-6 py-3 font-medium text-white hover:bg-indigo-700">
+        <a href="#app" className="mt-10 inline-block rounded-lg bg-blue-600 px-6 py-3 font-medium text-white hover:bg-blue-700">
           Coba sekarang ↓
         </a>
       </div>
