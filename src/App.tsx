@@ -170,7 +170,7 @@ function App() {
   }
 
   return (
-    <div className='flex min-h-dvh flex-col bg-stone-50 lg:h-dvh' onDragOver={(e) => e.preventDefault()} onDrop={async (e: DragEvent) => {
+    <div id="app" className='flex min-h-dvh flex-col bg-stone-50 lg:h-dvh' onDragOver={(e) => e.preventDefault()} onDrop={async (e: DragEvent) => {
       e.preventDefault()
       run(await readKotlinFiles(e.dataTransfer.files))
     }}>
@@ -181,55 +181,65 @@ function App() {
           <button onClick={() => folderInput.current?.click()} className='rounded bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-700'>Upload folder project</button>
           <button onClick={() => run(SAMPLE_FILES)} className='rounded bg-indigo-600 px-3 py-2 text-sm text-white hover:bg-indigo-700'>Coba dengan file dummy</button>
 
-          <input ref={fileInput} type="file" accept='.kt' multiple hidden onChange={async (e) => {if (e.target.files) run(await readKotlinFiles(e.target.files)); e.target.value = ''}}/>
-          <input ref={folderInput} type="file" hidden {...({webkitdirectory: ''} as Record<string, string>)} onChange={async (e) => {if (e.target.files) run(await readKotlinFiles(e.target.files)); e.target.value = ''}}/>
+          <input ref={fileInput} type="file" accept='.kt' multiple hidden onChange={async (e) => { if (e.target.files) run(await readKotlinFiles(e.target.files)); e.target.value = '' }} />
+          <input ref={folderInput} type="file" hidden {...({ webkitdirectory: '' } as Record<string, string>)} onChange={async (e) => { if (e.target.files) run(await readKotlinFiles(e.target.files)); e.target.value = '' }} />
         </div>
       </header>
 
       {notice && <div className="mx-4 mt-3 rounded bg-amber-50 px-3 py-2 text-sm text-amber-800">{notice}</div>}
 
       {/* Graph + panels */}
-      <main className='flex flex-1 flex-col lg:min-h-0 lg:flex-row'>
-        <div className='h-[60vh] lg:h-auto lg:flex-1'>
-          <ReactFlow key={runId} nodes={flowNodes} edges={flowEdges} nodeTypes={nodeTypes} forceColorMode="light" onNodeClick={(_, node) => select(node.id)} onPaneClick={() => select(null)} fitView>
-            <Background gap={20} />
-            <Controls showInteractive={false} />
-            <Panel position="top-left">
-              <div className="flex max-w-[calc(100vw-2rem)] flex-wrap gap-1 rounded-lg border border-stone-200 bg-white/95 p-1.5 text-xs shadow-sm">
-                {(Object.keys(EDGE_INFO) as EdgeKind[]).map((k) => {
-                  const st = EDGE_STYLE[k]
-                  const count = edges.filter((e) => e.kind === k).length
-                  return (
-                    <label
-                      key={k}
-                      title={EDGE_INFO[k].explain}
-                      className={`flex cursor-pointer select-none items-center gap-1.5 rounded px-1.5 py-0.5 hover:bg-stone-100 ${visible[k] ? '' : 'opacity-40'}`}
-                    >
-                      <input type="checkbox" checked={visible[k]} onChange={() => setVisible((v) => ({ ...v, [k]: !v[k] }))} />
-                      <svg width="28" height="8" aria-hidden="true">
-                        <line x1="0" y1="4" x2="28" y2="4" stroke={st.color} strokeWidth={st.width} strokeDasharray={st.dash} />
-                      </svg>
-                      {EDGE_INFO[k].label}
-                      <span className="text-stone-400">({count})</span>
-                    </label>
-                  )
-                })}
-              </div>
-            </Panel>
-          </ReactFlow>
-        </div>
+      {classes.length > 0 ? (
+        <main className='flex flex-1 flex-col lg:min-h-0 lg:flex-row'>
+          <div className='h-[60vh] lg:h-auto lg:flex-1'>
+            <ReactFlow key={runId} nodes={flowNodes} edges={flowEdges} nodeTypes={nodeTypes} forceColorMode="light" onNodeClick={(_, node) => select(node.id)} onPaneClick={() => select(null)} fitView>
+              <Background gap={20} />
+              <Controls showInteractive={false} />
+              <Panel position="top-left">
+                <div className="flex max-w-[calc(100vw-2rem)] flex-wrap gap-1 rounded-lg border border-stone-200 bg-white/95 p-1.5 text-xs shadow-sm">
+                  {(Object.keys(EDGE_INFO) as EdgeKind[]).map((k) => {
+                    const st = EDGE_STYLE[k]
+                    const count = edges.filter((e) => e.kind === k).length
+                    return (
+                      <label
+                        key={k}
+                        title={EDGE_INFO[k].explain}
+                        className={`flex cursor-pointer select-none items-center gap-1.5 rounded px-1.5 py-0.5 hover:bg-stone-100 ${visible[k] ? '' : 'opacity-40'}`}
+                      >
+                        <input type="checkbox" checked={visible[k]} onChange={() => setVisible((v) => ({ ...v, [k]: !v[k] }))} />
+                        <svg width="28" height="8" aria-hidden="true">
+                          <line x1="0" y1="4" x2="28" y2="4" stroke={st.color} strokeWidth={st.width} strokeDasharray={st.dash} />
+                        </svg>
+                        {EDGE_INFO[k].label}
+                        <span className="text-stone-400">({count})</span>
+                      </label>
+                    )
+                  })}
+                </div>
+              </Panel>
+            </ReactFlow>
+          </div>
 
-        <aside className="border-t border-stone-200 bg-white p-4 lg:w-[400px] lg:overflow-y-auto lg:border-l lg:border-t-0">
-          <SidePanel
-            classes={classes}
-            edges={edges}
-            issues={issues}
-            selected={selected}
-            tab={tab}
-            onTab={setTab}
-            onSelect={select} />
-        </aside>
-      </main>
+          <aside className="border-t border-stone-200 bg-white p-4 lg:w-[400px] lg:overflow-y-auto lg:border-l lg:border-t-0">
+            <SidePanel
+              classes={classes}
+              edges={edges}
+              issues={issues}
+              selected={selected}
+              tab={tab}
+              onTab={setTab}
+              onSelect={select} />
+          </aside>
+        </main>
+      ) : (
+        <main className='grid flex-1 place-items-center p-6'>
+          <div className='max-w-md rounded-2x1 border-2 border-dashed border-stone-300 bg-white px-8 py-12 text-center'>
+            <div className="text-4xl text-indigo-600" aria-hidden="true">⇪</div>
+            <h2 mt-2 text-xl font-semibold>Drag and drop kotlin file here</h2>
+            <button onClick={() => run(SAMPLE_FILES)}  className="mt-5 rounded bg-indigo-600 px-4 py-2 text-sm text-white hover:bg-indigo-700">Coba dengan file contoh</button>
+          </div>
+        </main>
+      )}
     </div>
   )
 }

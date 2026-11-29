@@ -37,7 +37,7 @@ export function SidePanel({ classes, edges, issues, selected, tab, onTab, onSele
           Detail kelas
         </button>
         <button role="tab" aria-selected={tab === 'health'} className={tabClass(tab === 'health')} onClick={() => onTab('health')}>
-          Cek kesehatan OOP{' '}
+          Cek aturan OOP{' '}
           <span className={`rounded-full px-1.5 text-xs ${warnings ? 'bg-amber-100 text-amber-800' : 'bg-sky-100 text-sky-800'}`}>
             {issues.length}
           </span>
