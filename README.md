@@ -74,3 +74,6 @@ Mendeteksi masalah desain yang umum, menjelaskan prinsip OOP di baliknya, dan me
 - Bisa dipakai di laptop maupun HP: graf dan panel bersebelahan di layar lebar, bertumpuk di layar kecil.
 - **100% berjalan di browser.** Kode yang diunggah tidak pernah dikirim ke server mana pun.
 - Animasi menyala pada kelas terpilih otomatis berhenti bagi pengguna yang mengaktifkan pengaturan *reduce motion*.
+
+### Penjelasan berbasis suara
+- Penjelasan dapat didengarkan menggunakan tombol "Voice"
